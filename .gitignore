@@ -1,0 +1,23 @@
+# IDE & Editor
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+
+# Copilot/Claude
+.claude/
+
+# OS
+Thumbs.db
+
+# Environment variables (não commitar secrets)
+.env.local
+.env.*.local
+
+# Logs
+*.log
+
+# Node (em caso de instalação na raiz)
+node_modules/
