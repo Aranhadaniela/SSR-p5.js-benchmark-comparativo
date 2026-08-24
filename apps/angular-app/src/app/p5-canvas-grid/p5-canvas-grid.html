@@ -1,0 +1,6 @@
+<div class="canvas-grid">
+  @for (i of canvasIndexes; track i) {
+    <div class="p5-host" #host></div>
+  }
+</div>
+<p class="ready-indicator">{{ readyCount() }}/{{ canvasCount }} canvases prontos</p>

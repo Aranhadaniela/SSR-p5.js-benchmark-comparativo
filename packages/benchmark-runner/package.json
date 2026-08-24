@@ -1,0 +1,14 @@
+{
+  "name": "benchmark-runner",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "postinstall": "playwright install chromium --with-deps || playwright install chromium",
+    "bench": "node src/run.mjs",
+    "bench:smoke": "node src/run.mjs --smoke"
+  },
+  "dependencies": {
+    "playwright": "^1.42.0"
+  }
+}

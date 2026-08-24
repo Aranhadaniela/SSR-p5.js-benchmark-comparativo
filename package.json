@@ -1,0 +1,17 @@
+{
+  "name": "ssr-p5-benchmark-comparativo",
+  "version": "0.1.0",
+  "private": true,
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "build:nextjs": "npm run build --workspace apps/nextjs-app",
+    "build:nuxt": "npm run build --workspace apps/nuxt-app",
+    "build:angular": "npm run build --workspace apps/angular-app",
+    "build:all": "npm run build:nextjs && npm run build:nuxt && npm run build:angular",
+    "bench": "npm run bench --workspace packages/benchmark-runner",
+    "bench:smoke": "npm run bench:smoke --workspace packages/benchmark-runner"
+  }
+}

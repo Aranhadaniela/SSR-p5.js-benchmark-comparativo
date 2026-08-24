@@ -21,3 +21,18 @@ Thumbs.db
 
 # Node (em caso de instalação na raiz)
 node_modules/
+
+# Build outputs de cada app
+apps/*/.next/
+apps/*/.output/
+apps/*/.nuxt/
+apps/*/.angular/
+apps/*/dist/
+apps/*/.cache/
+
+# Playwright
+packages/benchmark-runner/results/*.csv
+packages/benchmark-runner/results/*.json
+!packages/benchmark-runner/results/.gitkeep
+packages/benchmark-runner/test-results/
+packages/benchmark-runner/playwright-report/
