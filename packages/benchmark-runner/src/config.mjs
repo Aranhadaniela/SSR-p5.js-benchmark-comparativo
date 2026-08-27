@@ -71,7 +71,7 @@ export const DEFAULT_SAMPLE_RUNS = 100;
 // Tempo máximo esperando o sinal de prontidão (todos os canvases p5.js
 // executaram setup()) e o período de "silêncio" de long tasks usado para
 // aproximar a estabilização da thread principal (fim da janela de TBT).
-export const READY_TIMEOUT_MS = 30_000;
+export const READY_TIMEOUT_MS = 60_000;
 export const STABILIZATION_QUIET_MS = 500;
 export const STABILIZATION_POLL_MS = 100;
 export const STABILIZATION_MAX_WAIT_MS = 10_000;

@@ -33,6 +33,7 @@ apps/*/.cache/
 # Playwright
 packages/benchmark-runner/results/*.csv
 packages/benchmark-runner/results/*.json
+packages/benchmark-runner/results/*.lock
 !packages/benchmark-runner/results/.gitkeep
 packages/benchmark-runner/test-results/
 packages/benchmark-runner/playwright-report/

@@ -33,10 +33,36 @@ Flags do `src/run.mjs` (todas opcionais):
 | `--warmup=2` | navegações de aquecimento descartadas por cenário (padrão 5) |
 | `--out=results/meu-arquivo.csv` | caminho de saída |
 | `--skip-build` | pula `npm run build` de cada app (usa o build já existente em `dist/`/`.output/`/`.next/`) |
+| `--resume` | lê o CSV de saída já existente, conta amostras válidas por cenário e pula os que já têm `--samples` completas |
 
 A corrida completa (4.500 navegações, 3 builds de produção, throttling de
 3G lenta) pode levar várias horas em hardware modesto — rode em background
 e acompanhe `results/results.csv` crescendo.
+
+## Parando e retomando
+
+Para parar de forma limpa (fecha o navegador e derruba o servidor do app
+em execução, sem deixar processo órfão na porta): `Ctrl+C` no terminal, ou
+de outro terminal:
+
+```bash
+pkill -INT -f "src/run.mjs"
+```
+
+Os resultados gravados até aquele ponto continuam válidos no CSV. Para
+retomar de onde parou, sem duplicar nem redigitar a matriz:
+
+```bash
+npm run bench --workspace packages/benchmark-runner -- --resume
+```
+
+Se por algum motivo o processo morrer sem receber o sinal (queda de
+energia, PC desligado no tapa, sessão encerrada) e ficar algum servidor
+de app pendurado numa porta, libere manualmente antes de retomar:
+
+```bash
+for p in 4101 4102 4103; do fuser -k $p/tcp 2>/dev/null; done
+```
 
 ## Como cada métrica é obtida
 
@@ -48,8 +74,11 @@ e acompanhe `results/results.csv` crescendo.
   Essa aproximação é uma simplificação documentada; ajuste
   `STABILIZATION_QUIET_MS`/`STABILIZATION_MAX_WAIT_MS` em `src/config.mjs`
   se o critério da metodologia for outro.
-- **ScriptBytes**: soma do header `content-length` de toda resposta cujo
-  caminho termina em `.js`, capturada via `page.on('response', ...)`.
+- **ScriptBytes**: soma de `request.sizes().responseBodySize` (via CDP,
+  bytes reais transferidos já codificados/comprimidos) de toda resposta
+  cujo caminho termina em `.js`. Não usa o header `content-length` porque
+  `next start` comprime assets com `Transfer-Encoding: chunked` e omite
+  esse header, o que zeraria a métrica só para o Next.js.
 - **Navegação "a frio"**: cada amostra usa um `BrowserContext` novo
   (equivalente a limpar cookies e cache — mais rígido que
   `context.clearCookies()`, já que descarta qualquer cache do V8/Chromium
@@ -74,9 +103,16 @@ outros.
 
 ## Colunas do CSV
 
-`timestamp, framework, network_profile, cpu_throttling_rate, canvas_count, sample_type, sample_index, fcp_ms, lcp_ms, tbt_ms, js_bytes, longtask_count, navigation_ms`
+`timestamp, framework, network_profile, cpu_throttling_rate, canvas_count, sample_type, sample_index, fcp_ms, lcp_ms, tbt_ms, js_bytes, longtask_count, navigation_ms, error`
 
 O enunciado não detalhou o schema exato do CSV — este é o conjunto mínimo
 para reconstruir a matriz completa (framework × perfil × canvasCount ×
 amostra) e gerar os gráficos/discussão. Amostras de warm-up não são
 gravadas no CSV (são descartadas por design).
+
+`error` fica vazio nas amostras válidas. Uma navegação que falhe (ex.:
+timeout esporádico) é tentada uma segunda vez automaticamente; se ainda
+assim falhar, a linha é gravada com a mensagem de erro e o restante dos
+campos de métrica em branco, e o runner segue para a próxima amostra em
+vez de derrubar a corrida inteira — filtre `error != ""` antes de
+analisar os dados.

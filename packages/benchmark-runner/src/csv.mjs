@@ -16,6 +16,7 @@ export const CSV_COLUMNS = [
   "js_bytes",
   "longtask_count",
   "navigation_ms",
+  "error",
 ];
 
 function csvEscape(value) {
